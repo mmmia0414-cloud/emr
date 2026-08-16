@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Personal multilingual portable medical record">
+<title>My Pocket Medical Record｜隨身電子病例</title>
+<style>
+:root{
+  --bg:#f8f5fb; --paper:#fffdfd; --ink:#4b4a5a; --muted:#858397;
+  --pink:#d9dff0; --blue:#b9d4ea; --lav:#c8d2ea; --accent:#718caf;
+  --line:#e8e1eb; --shadow:0 12px 35px rgba(94,77,111,.09);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Sans TC","Noto Sans JP","Noto Sans KR",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 10% 5%,rgba(190,211,235,.38),transparent 24%),
+    radial-gradient(circle at 90% 10%,rgba(166,204,232,.42),transparent 26%),
+    radial-gradient(circle at 70% 90%,rgba(195,205,235,.34),transparent 25%),var(--bg);
+  line-height:1.7;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.container{width:min(1180px,92%);margin:auto}
+header{padding:48px 0 24px}
+.hero{
+  background:rgba(255,253,253,.78); border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--shadow); border-radius:28px; padding:30px;
+  backdrop-filter:blur(12px);
+}
+.topbar{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.kicker{letter-spacing:.18em;color:var(--accent);font-size:.78rem}
+h1{font-family:Georgia,"Noto Serif TC",serif;font-weight:500;font-size:clamp(2rem,5vw,3.5rem);margin:.2em 0}
+.subtitle{color:var(--muted);margin:0}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs button,.action{
+  border:1px solid var(--line);background:#f6faff;color:var(--ink);
+  border-radius:999px;padding:8px 13px;transition:.2s;
+}
+.langs button:hover,.langs button.active{background:var(--lav);border-color:transparent;transform:translateY(-1px)}
+nav{
+  position:sticky;top:10px;z-index:10;margin:18px 0;
+  background:rgba(255,253,253,.86);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:18px;padding:9px;
+  box-shadow:0 8px 25px rgba(80,65,95,.07);
+  display:flex;overflow:auto;gap:6px;
+}
+nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:12px;font-size:.9rem}
+nav a:hover{background:#f4eef8;color:var(--ink)}
+main{padding-bottom:50px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.card{
+  grid-column:span 6;background:rgba(255,253,253,.9);
+  border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);
+}
+.card.full{grid-column:1/-1}
+.card.third{grid-column:span 4}
+.card h2{font-size:1.15rem;margin:0 0 4px}
+.card .hint{font-size:.82rem;color:var(--muted);margin:0 0 17px}
+.icon{
+  width:38px;height:38px;border-radius:13px;display:inline-grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--lav),var(--pink));margin-right:9px;
+}
+.section-title{display:flex;align-items:center;margin-bottom:18px}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+label{font-size:.82rem;color:var(--muted)}
+input,textarea,select{
+  width:100%;border:1px solid var(--line);background:#fff;
+  border-radius:12px;padding:10px 12px;outline:none;color:var(--ink);
+}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:#b9a6cb;box-shadow:0 0 0 3px rgba(216,205,234,.35)}
+.repeat{display:grid;gap:10px}
+.row{
+  display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;
+  padding:12px;background:#fbf8fc;border:1px solid var(--line);border-radius:14px;
+}
+.remove{border:0;background:#f2e5ec;color:#806174;border-radius:10px;padding:0 12px}
+.add{margin-top:10px;border:1px dashed #c7b9d1;background:#f5f9fd;color:var(--accent);border-radius:12px;padding:9px 13px}
+.notice{
+  padding:14px 16px;border-radius:15px;background:#eef5fb;border:1px solid #dce8f3;
+  color:#6c6377;font-size:.88rem;margin-bottom:18px
+}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.action{background:#fff;border-radius:12px}
+.action.primary{background:var(--accent);color:white;border-color:var(--accent)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:15px 0 45px}
+.small{font-size:.78rem;color:var(--muted)}
+@media(max-width:800px){.card,.card.third{grid-column:1/-1}.fields{grid-template-columns:1fr}.row{grid-template-columns:1fr}.topbar{display:block}.langs{margin-top:18px}}
+@media print{
+  body{background:white}.hero,nav,.toolbar{display:none}.card{box-shadow:none;break-inside:avoid}.container{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="hero">
+    <div class="topbar">
+      <div>
+        <div class="kicker" data-i18n="kicker">PERSONAL · PORTABLE · MULTILINGUAL</div>
+        <h1 data-i18n="title">隨身電子病例</h1>
+        <p class="subtitle" data-i18n="subtitle">一份簡潔、可攜、方便醫療人員閱讀的個人健康摘要</p>
+      </div>
+      <div class="langs" aria-label="Language selector">
+        <button data-lang="zh-Hant" class="active">繁中</button>
+        <button data-lang="en">EN</button>
+        <button data-lang="ja">日本語</button>
+        <button data-lang="ko">한국어</button>
+        <button data-lang="es">Español</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav id="nav">
+  <a href="#identity" data-i18n="nav.identity">基本資料</a>
+  <a href="#conditions" data-i18n="nav.conditions">疾病史</a>
+  <a href="#allergies" data-i18n="nav.allergies">過敏</a>
+  <a href="#medications" data-i18n="nav.medications">用藥</a>
+  <a href="#surgery" data-i18n="nav.surgery">手術</a>
+  <a href="#family" data-i18n="nav.family">家族史</a>
+  <a href="#lifestyle" data-i18n="nav.lifestyle">個人史</a>
+  <a href="#immunization" data-i18n="nav.immunization">疫苗</a>
+  <a href="#emergency" data-i18n="nav.emergency">緊急資訊</a>
+  <a href="#notes" data-i18n="nav.notes">備註</a>
+</nav>
+
+<main>
+<div class="notice" data-i18n="privacy">提醒：這是純前端靜態頁面。資料只存在你目前瀏覽器的頁面中，不會自動上傳伺服器。不要在公開電腦輸入高度敏感資料。</div>
+
+<div class="toolbar">
+  <button class="action primary" onclick="window.print()" data-i18n="print">列印／另存 PDF</button>
+  <button class="action" onclick="saveDraft()" data-i18n="save">儲存草稿到本機</button>
+  <button class="action" onclick="clearDraft()" data-i18n="clear">清除本機草稿</button>
+</div>
+
+<div class="grid">
+<section class="card full" id="identity">
+<div class="section-title"><span class="icon">⌂</span><div><h2 data-i18n="identity.title">基本資料</h2><p class="hint" data-i18n="identity.hint">建議只填寫醫療照護真正需要的資訊</p></div></div>
+<div class="fields">
+  <div class="field"><label data-i18n="name">姓名／顯示名稱</label><input name="name" value="張筆榕"></div>
+  <div class="field"><label data-i18n="dob">出生日期</label><input name="dob" type="date" value="2011-04-14"></div>
+  <div class="field"><label data-i18n="blood">血型（如已知）</label><select name="blood"><option></option><option selected>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option><option data-i18n="unknown">未知</option></select></div>
+  <div class="field"><label data-i18n="language">主要語言／溝通需求</label><input name="language" value="繁體中文"></div>
+  <div class="field full"><label data-i18n="idnote">醫療識別資訊（選填）</label><input name="idnote" placeholder=""></div>
+</div>
+</section>
+
+<section class="card" id="conditions">
+<div class="section-title"><span class="icon">♡</span><div><h2 data-i18n="conditions.title">疾病／診斷史</h2><p class="hint" data-i18n="conditions.hint">包含慢性病、重大疾病、住院原因等</p></div></div>
+<div class="repeat" id="conditionRows"></div><button class="add" onclick="addRow('conditionRows','condition')" data-i18n="add">＋ 新增一筆</button>
+</section>
+
+<section class="card" id="allergies">
+<div class="section-title"><span class="icon">✿</span><div><h2 data-i18n="allergies.title">過敏與不良反應</h2><p class="hint" data-i18n="allergies.hint">藥物、食物、環境或其他已知反應</p></div></div>
+<div class="repeat" id="allergyRows"></div><button class="add" onclick="addRow('allergyRows','allergy')" data-i18n="add">＋ 新增一筆</button>
+</section>
+
+<section class="card full" id="medications">
+<div class="section-title"><span class="icon">＋</span><div><h2 data-i18n="medications.title">目前／近期用藥史</h2><p class="hint" data-i18n="medications.hint">包含處方藥、非處方藥、保健品；請以藥袋或醫療紀錄核對</p></div></div>
+<div class="repeat" id="medRows"></div><button class="add" onclick="addRow('medRows','med')" data-i18n="add">＋ 新增一筆</button>
+</section>
+
+<section class="card" id="surgery">
+<div class="section-title"><span class="icon">⌁</span><div><h2 data-i18n="surgery.title">手術／麻醉史</h2><p class="hint" data-i18n="surgery.hint">手術、處置、麻醉相關重要經驗</p></div></div>
+<div class="repeat" id="surgeryRows"></div><button class="add" onclick="addRow('surgeryRows','surgery')" data-i18n="add">＋ 新增一筆</button>
+</section>
+
+<section class="card" id="family">
+<div class="section-title"><span class="icon">❀</span><div><h2 data-i18n="family.title">家族病史</h2><p class="hint" data-i18n="family.hint">可記錄有醫療意義的家族疾病與親屬關係</p></div></div>
+<div class="repeat" id="familyRows"></div><button class="add" onclick="addRow('familyRows','family')" data-i18n="add">＋ 新增一筆</button>
+</section>
+
+<section class="card full" id="lifestyle">
+<div class="section-title"><span class="icon">☁</span><div><h2 data-i18n="lifestyle.title">個人史／生活與健康背景</h2><p class="hint" data-i18n="lifestyle.hint">只填寫你願意保存、且對醫療照護有幫助的內容</p></div></div>
+<div class="fields">
+  <div class="field"><label data-i18n="occupation">職業／學業</label><input name="occupation"></div>
+  <div class="field"><label data-i18n="living">居住／生活環境（選填）</label><input name="living"></div>
+  <div class="field full"><label data-i18n="habits">生活習慣與暴露（例如運動、睡眠、工作環境）</label><textarea name="habits"></textarea></div>
+  <div class="field full"><label data-i18n="history">重要個人史（例如重大感染、旅遊暴露、既往住院等）</label><textarea name="history"></textarea></div>
+</div>
+</section>
+
+<section class="card third" id="immunization">
+<div class="section-title"><span class="icon">○</span><div><h2 data-i18n="immunization.title">疫苗／預防保健</h2></div></div>
+<div class="fields">
+<div class="field full"><label data-i18n="vaccines">疫苗與日期</label><textarea name="vaccines"></textarea></div>
+<div class="field full"><label data-i18n="screening">重要篩檢／健檢</label><textarea name="screening"></textarea></div>
+</div>
+</section>
+
+<section class="card third" id="emergency">
+<div class="section-title"><span class="icon">♡</span><div><h2 data-i18n="emergency.title">緊急資訊</h2></div></div>
+<div class="fields">
+<div class="field full"><label data-i18n="contact">緊急聯絡人</label><input name="contact"></div>
+<div class="field full"><label data-i18n="phone">聯絡方式</label><input name="phone"></div>
+<div class="field full"><label data-i18n="doctor">主要醫療院所／醫師</label><input name="doctor"></div>
+</div>
+</section>
+
+<section class="card third" id="notes">
+<div class="section-title"><span class="icon">✎</span><div><h2 data-i18n="notes.title">其他重要備註</h2></div></div>
+<div class="fields">
+<div class="field full"><label data-i18n="notes.label">還有什麼希望醫療人員知道？</label><textarea name="notes"></textarea></div>
+<div class="field full"><label data-i18n="updated">最後更新日期</label><input name="updated" type="date"></div>
+</div>
+</section>
+</div>
+</main>
+<footer data-i18n="footer">個人健康摘要模板 · 請與正式醫療紀錄交叉核對 · 本頁不是醫療診斷工具</footer>
+</div>
+
+<script>
+const T={
+"zh-Hant":{
+kicker:"PERSONAL · PORTABLE · MULTILINGUAL",title:"隨身電子病例",subtitle:"一份簡潔、可攜、方便醫療人員閱讀的個人健康摘要",
+privacy:"提醒：這是純前端靜態頁面。資料只存在你目前瀏覽器的頁面中，不會自動上傳伺服器。不要在公開電腦輸入高度敏感資料。",
+print:"列印／另存 PDF",save:"儲存草稿到本機",clear:"清除本機草稿",add:"＋ 新增一筆",unknown:"未知",
+"nav.identity":"基本資料","nav.conditions":"疾病史","nav.allergies":"過敏","nav.medications":"用藥","nav.surgery":"手術","nav.family":"家族史","nav.lifestyle":"個人史","nav.immunization":"疫苗","nav.emergency":"緊急資訊","nav.notes":"備註",
+"identity.title":"基本資料","identity.hint":"建議只填寫醫療照護真正需要的資訊","name":"姓名／顯示名稱","dob":"出生日期","blood":"血型（如已知）","language":"主要語言／溝通需求","idnote":"醫療識別資訊（選填）",
+"conditions.title":"疾病／診斷史","conditions.hint":"包含慢性病、重大疾病、住院原因等","allergies.title":"過敏與不良反應","allergies.hint":"藥物、食物、環境或其他已知反應","medications.title":"目前／近期用藥史","medications.hint":"包含處方藥、非處方藥、保健品；請以藥袋或醫療紀錄核對","surgery.title":"手術／麻醉史","surgery.hint":"手術、處置、麻醉相關重要經驗","family.title":"家族病史","family.hint":"可記錄有醫療意義的家族疾病與親屬關係",
+"lifestyle.title":"個人史／生活與健康背景","lifestyle.hint":"只填寫你願意保存、且對醫療照護有幫助的內容","occupation":"職業／學業","living":"居住／生活環境（選填）","habits":"生活習慣與暴露（例如運動、睡眠、工作環境）","history":"重要個人史（例如重大感染、旅遊暴露、既往住院等）",
+"immunization.title":"疫苗／預防保健","vaccines":"疫苗與日期","screening":"重要篩檢／健檢","emergency.title":"緊急資訊","contact":"緊急聯絡人","phone":"聯絡方式","doctor":"主要醫療院所／醫師","notes.title":"其他重要備註","notes.label":"還有什麼希望醫療人員知道？","updated":"最後更新日期","footer":"個人健康摘要模板 · 請與正式醫療紀錄交叉核對 · 本頁不是醫療診斷工具",
+row:{condition:["疾病／診斷","診斷年份","備註"],allergy:["過敏原","反應","嚴重度／備註"],med:["藥名／成分","劑量與頻率","用途"],surgery:["手術／處置","年份","醫療院所／備註"],family:["疾病","親屬關係","備註"]}},
+"en":{
+kicker:"PERSONAL · PORTABLE · MULTILINGUAL",title:"Pocket Medical Record",subtitle:"A clear, portable health summary designed for sharing with healthcare professionals",
+privacy:"Privacy note: This is a front-end static page. Your entries are not automatically uploaded to a server. Avoid entering highly sensitive information on public computers.",
+print:"Print / Save PDF",save:"Save locally",clear:"Clear local draft",add:"＋ Add entry",unknown:"Unknown",
+"nav.identity":"Profile","nav.conditions":"Conditions","nav.allergies":"Allergies","nav.medications":"Medications","nav.surgery":"Surgery","nav.family":"Family History","nav.lifestyle":"Personal History","nav.immunization":"Immunization","nav.emergency":"Emergency","nav.notes":"Notes",
+"identity.title":"Basic Profile","identity.hint":"Include only information useful for healthcare","name":"Name / preferred name","dob":"Date of birth","blood":"Blood type (if known)","language":"Primary language / communication needs","idnote":"Medical identifier (optional)",
+"conditions.title":"Conditions / Diagnoses","conditions.hint":"Chronic conditions, major illnesses, hospitalizations","allergies.title":"Allergies & Adverse Reactions","allergies.hint":"Medication, food, environmental, or other known reactions","medications.title":"Current / Recent Medications","medications.hint":"Prescription, OTC, and supplements; verify against labels or medical records","surgery.title":"Surgery / Anesthesia History","surgery.hint":"Procedures, surgeries, and important anesthesia experiences","family.title":"Family Medical History","family.hint":"Medically relevant conditions and relationships",
+"lifestyle.title":"Personal History / Lifestyle","lifestyle.hint":"Record only what you are comfortable storing and what may help care","occupation":"Occupation / school","living":"Living / environmental context (optional)","habits":"Lifestyle and exposures (e.g. exercise, sleep, work environment)","history":"Important personal history (e.g. major infections, travel exposure, prior admissions)",
+"immunization.title":"Immunization / Prevention","vaccines":"Vaccines & dates","screening":"Important screening / checkups","emergency.title":"Emergency Information","contact":"Emergency contact","phone":"Contact details","doctor":"Primary clinic / clinician","notes.title":"Other Important Notes","notes.label":"Anything else healthcare professionals should know?","updated":"Last updated","footer":"Personal health summary template · Cross-check with official medical records · Not a diagnostic tool",
+row:{condition:["Condition / diagnosis","Year","Notes"],allergy:["Allergen","Reaction","Severity / notes"],med:["Medication / ingredient","Dose & frequency","Purpose"],surgery:["Procedure","Year","Facility / notes"],family:["Condition","Relationship","Notes"]}},
+"ja":{
+kicker:"PERSONAL · PORTABLE · MULTILINGUAL",title:"携帯用電子カルテ",subtitle:"医療者に共有しやすい、シンプルで持ち運べる健康サマリー",
+privacy:"プライバシー：これはフロントエンドのみの静的ページです。入力内容は自動的にサーバーへ送信されません。共有PCでは機密性の高い情報を入力しないでください。",
+print:"印刷／PDF保存",save:"端末に保存",clear:"保存データを削除",add:"＋ 追加",unknown:"不明",
+"nav.identity":"基本情報","nav.conditions":"病歴","nav.allergies":"アレルギー","nav.medications":"服薬","nav.surgery":"手術歴","nav.family":"家族歴","nav.lifestyle":"個人歴","nav.immunization":"予防接種","nav.emergency":"緊急情報","nav.notes":"メモ",
+"identity.title":"基本情報","identity.hint":"医療に必要な情報だけを記入してください","name":"氏名／表示名","dob":"生年月日","blood":"血液型（分かる場合）","language":"主な言語／コミュニケーション上の配慮","idnote":"医療識別情報（任意）",
+"conditions.title":"病気・診断歴","conditions.hint":"慢性疾患、重大な病気、入院歴など","allergies.title":"アレルギー・副作用","allergies.hint":"薬、食品、環境などによる既知の反応","medications.title":"現在・最近の服薬","medications.hint":"処方薬、市販薬、サプリメント。薬袋や記録で確認してください","surgery.title":"手術・麻酔歴","surgery.hint":"手術、処置、麻酔に関する重要な経験","family.title":"家族歴","family.hint":"医学的に重要な家族の病気と続柄",
+"lifestyle.title":"個人歴・生活背景","lifestyle.hint":"保存してもよい、医療に役立つ情報だけを記入","occupation":"職業／学校","living":"生活・環境（任意）","habits":"生活習慣・曝露（運動、睡眠、職場環境など）","history":"重要な個人歴（重大な感染症、旅行曝露、入院歴など）",
+"immunization.title":"予防接種・予防","vaccines":"予防接種と日付","screening":"重要な健診・検査","emergency.title":"緊急情報","contact":"緊急連絡先","phone":"連絡方法","doctor":"主な医療機関／医師","notes.title":"その他の重要事項","notes.label":"医療者に伝えたいこと","updated":"最終更新日","footer":"個人健康サマリーテンプレート · 正式な医療記録と照合してください · 診断ツールではありません",
+row:{condition:["病気・診断","年","メモ"],allergy:["アレルゲン","反応","重症度／メモ"],med:["薬名／成分","用量・頻度","目的"],surgery:["手術・処置","年","医療機関／メモ"],family:["病気","続柄","メモ"]}},
+"ko":{
+kicker:"PERSONAL · PORTABLE · MULTILINGUAL",title:"휴대용 전자 의료기록",subtitle:"의료진과 공유하기 쉬운 간결한 개인 건강 요약",
+privacy:"개인정보 안내: 이 페이지는 프런트엔드 정적 페이지입니다. 입력 내용은 서버로 자동 전송되지 않습니다. 공용 컴퓨터에서는 민감한 정보를 입력하지 마세요.",
+print:"인쇄 / PDF 저장",save:"기기에 저장",clear:"저장 내용 삭제",add:"＋ 추가",unknown:"모름",
+"nav.identity":"기본 정보","nav.conditions":"질환","nav.allergies":"알레르기","nav.medications":"복용약","nav.surgery":"수술력","nav.family":"가족력","nav.lifestyle":"개인력","nav.immunization":"예방접종","nav.emergency":"응급 정보","nav.notes":"메모",
+"identity.title":"기본 정보","identity.hint":"의료에 필요한 정보만 입력하세요","name":"이름 / 표시 이름","dob":"생년월일","blood":"혈액형(알고 있는 경우)","language":"주 사용 언어 / 의사소통 필요사항","idnote":"의료 식별 정보(선택)",
+"conditions.title":"질환 / 진단력","conditions.hint":"만성질환, 주요 질환, 입원력 등","allergies.title":"알레르기 및 이상반응","allergies.hint":"약물, 음식, 환경 등 알려진 반응","medications.title":"현재 / 최근 복용약","medications.hint":"처방약, 일반의약품, 보충제. 약 봉투나 의료기록으로 확인하세요","surgery.title":"수술 / 마취력","surgery.hint":"수술, 시술 및 중요한 마취 경험","family.title":"가족력","family.hint":"의학적으로 중요한 가족의 질환과 관계",
+"lifestyle.title":"개인력 / 생활 배경","lifestyle.hint":"보관해도 괜찮고 진료에 도움이 되는 정보만 기록하세요","occupation":"직업 / 학교","living":"생활 / 환경(선택)","habits":"생활습관 및 노출(운동, 수면, 작업환경 등)","history":"중요한 개인력(주요 감염, 여행 노출, 입원력 등)",
+"immunization.title":"예방접종 / 예방관리","vaccines":"예방접종 및 날짜","screening":"중요 검진 / 검사","emergency.title":"응급 정보","contact":"응급 연락처","phone":"연락 방법","doctor":"주 진료기관 / 의료진","notes.title":"기타 중요 메모","notes.label":"의료진이 알아야 할 다른 사항","updated":"최종 업데이트","footer":"개인 건강 요약 템플릿 · 공식 의료기록과 대조하세요 · 진단 도구가 아닙니다",
+row:{condition:["질환 / 진단","연도","메모"],allergy:["알레르겐","반응","중증도 / 메모"],med:["약 이름 / 성분","용량 및 빈도","목적"],surgery:["수술 / 시술","연도","병원 / 메모"],family:["질환","관계","메모"]}},
+"es":{
+kicker:"PERSONAL · PORTABLE · MULTILINGUAL",title:"Historial Médico de Bolsillo",subtitle:"Un resumen de salud personal, claro y portátil, para compartir con profesionales sanitarios",
+privacy:"Privacidad: esta es una página estática de frontend. Los datos no se envían automáticamente a un servidor. Evita introducir información muy sensible en ordenadores públicos.",
+print:"Imprimir / Guardar PDF",save:"Guardar localmente",clear:"Borrar datos locales",add:"＋ Añadir",unknown:"Desconocido",
+"nav.identity":"Perfil","nav.conditions":"Enfermedades","nav.allergies":"Alergias","nav.medications":"Medicamentos","nav.surgery":"Cirugías","nav.family":"Antecedentes familiares","nav.lifestyle":"Antecedentes personales","nav.immunization":"Vacunas","nav.emergency":"Emergencias","nav.notes":"Notas",
+"identity.title":"Datos básicos","identity.hint":"Incluye solo información útil para la atención sanitaria","name":"Nombre / nombre preferido","dob":"Fecha de nacimiento","blood":"Grupo sanguíneo (si se conoce)","language":"Idioma principal / necesidades de comunicación","idnote":"Identificador médico (opcional)",
+"conditions.title":"Enfermedades / Diagnósticos","conditions.hint":"Enfermedades crónicas, enfermedades importantes, hospitalizaciones","allergies.title":"Alergias y reacciones adversas","allergies.hint":"Medicamentos, alimentos, entorno u otras reacciones conocidas","medications.title":"Medicamentos actuales / recientes","medications.hint":"Recetados, sin receta y suplementos; verifica con envases o registros médicos","surgery.title":"Cirugías / Anestesia","surgery.hint":"Procedimientos, cirugías y experiencias importantes con anestesia","family.title":"Antecedentes familiares","family.hint":"Enfermedades relevantes y parentesco",
+"lifestyle.title":"Antecedentes personales / Estilo de vida","lifestyle.hint":"Guarda solo lo que quieras conservar y pueda ayudar en la atención","occupation":"Trabajo / estudios","living":"Entorno de vida (opcional)","habits":"Hábitos y exposiciones (ejercicio, sueño, entorno laboral, etc.)","history":"Antecedentes personales importantes (infecciones, viajes, hospitalizaciones, etc.)",
+"immunization.title":"Vacunas / Prevención","vaccines":"Vacunas y fechas","screening":"Revisiones / pruebas importantes","emergency.title":"Información de emergencia","contact":"Contacto de emergencia","phone":"Forma de contacto","doctor":"Centro / profesional principal","notes.title":"Otras notas importantes","notes.label":"¿Qué más debería saber el personal sanitario?","updated":"Última actualización","footer":"Plantilla de resumen de salud · Contrasta con los registros médicos oficiales · No es una herramienta de diagnóstico",
+row:{condition:["Enfermedad / diagnóstico","Año","Notas"],allergy:["Alérgeno","Reacción","Gravedad / notas"],med:["Medicamento / ingrediente","Dosis y frecuencia","Finalidad"],surgery:["Procedimiento","Año","Centro / notas"],family:["Enfermedad","Parentesco","Notas"]}}
+};
+
+let lang="zh-Hant";
+const containers={condition:"conditionRows",allergy:"allergyRows",med:"medRows",surgery:"surgeryRows",family:"familyRows"};
+
+function tr(key){return T[lang][key] ?? key}
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+   const k=el.dataset.i18n, v=tr(k);
+   if(v) el.textContent=v;
+ });
+ document.querySelectorAll(".langs button").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));
+ document.querySelectorAll("[data-row-type]").forEach(updateRowLabels);
+}
+function updateRowLabels(row){
+ const type=row.dataset.rowType, labels=T[lang].row[type];
+ [...row.querySelectorAll("input")].forEach((el,i)=>el.placeholder=labels[i]||"");
+}
+function addRow(containerId,type,values=["","",""]){
+ const row=document.createElement("div"); row.className="row"; row.dataset.rowType=type;
+ values.forEach((v,i)=>{
+   const input=document.createElement("input"); input.value=v; input.placeholder=T[lang].row[type][i]||"";
+   row.appendChild(input);
+ });
+ const rm=document.createElement("button"); rm.className="remove"; rm.type="button"; rm.textContent="×";
+ rm.onclick=()=>row.remove(); row.appendChild(rm);
+ document.getElementById(containerId).appendChild(row);
+}
+document.querySelectorAll(".langs button").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;applyLanguage()}));
+
+function collect(){
+ const data={};
+ document.querySelectorAll("input[name],textarea[name],select[name]").forEach(el=>data[el.name]=el.value);
+ Object.entries(containers).forEach(([type,id])=>{
+   data[type]=[...document.getElementById(id).querySelectorAll(".row")].map(r=>[...r.querySelectorAll("input")].map(x=>x.value));
+ });
+ return data;
+}
+function restore(data){
+ if(!data)return;
+ Object.entries(data).forEach(([k,v])=>{
+   const el=document.querySelector(`[name="${k}"]`);
+   if(el && typeof v==="string") el.value=v;
+ });
+ Object.entries(containers).forEach(([type,id])=>{
+   document.getElementById(id).innerHTML="";
+   (data[type]||[]).forEach(vals=>addRow(id,type,vals));
+ });
+}
+function saveDraft(){
+ localStorage.setItem("pocketMedicalRecord",JSON.stringify(collect()));
+ alert(lang==="zh-Hant"?"已儲存到此瀏覽器。":lang==="en"?"Saved to this browser.":lang==="ja"?"このブラウザに保存しました。":lang==="ko"?"이 브라우저에 저장했습니다.":"Guardado en este navegador.");
+}
+function clearDraft(){
+ localStorage.removeItem("pocketMedicalRecord");
+ location.reload();
+}
+document.addEventListener("DOMContentLoaded",()=>{
+ const saved=localStorage.getItem("pocketMedicalRecord");
+ if(saved){try{restore(JSON.parse(saved))}catch(e){}}
+ if(!document.querySelector(".row")) {
+   addRow("conditionRows","condition",["鼻子過敏","",""]);
+   addRow("allergyRows","allergy");
+   addRow("medRows","med"); addRow("surgeryRows","surgery"); addRow("familyRows","family");
+ }
+ applyLanguage();
+});
+</script>
+</body>
+</html>
